@@ -9,6 +9,29 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    <script>
+  function setAuthMode(mode) {
+    const isSignup = mode === 'signup';
+    document.querySelectorAll('button, [role="tab"], a').forEach((el) => {
+      const text = (el.textContent || '').trim();
+      if (text.includes('إنشاء حساب') || text.toLowerCase().includes('sign up')) {
+        el.classList.toggle('active', isSignup);
+        el.classList.toggle('bg-white', isSignup);
+        el.classList.toggle('text-emerald-700', isSignup);
+      }
+      if (text === 'دخول' || text.toLowerCase().includes('sign in')) {
+        el.classList.toggle('active', !isSignup);
+        el.classList.toggle('bg-white', !isSignup);
+        el.classList.toggle('text-emerald-700', !isSignup);
+      }
+    });
+    const submitBtn = document.querySelector('#authForm button[type="submit"], form button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.textContent = isSignup ? 'إنشاء حساب جديد' : 'دخول الآن';
+    }
+    window.currentAuthMode = mode;
+  }
+</script>
     body { font-family: 'Cairo', sans-serif; background-color: #f3f6f9; }
     @media print {
       .no-print { display: none !important; }

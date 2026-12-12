@@ -9,29 +9,6 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
-    <script>
-  function setAuthMode(mode) {
-    const isSignup = mode === 'signup';
-    document.querySelectorAll('button, [role="tab"], a').forEach((el) => {
-      const text = (el.textContent || '').trim();
-      if (text.includes('إنشاء حساب') || text.toLowerCase().includes('sign up')) {
-        el.classList.toggle('active', isSignup);
-        el.classList.toggle('bg-white', isSignup);
-        el.classList.toggle('text-emerald-700', isSignup);
-      }
-      if (text === 'دخول' || text.toLowerCase().includes('sign in')) {
-        el.classList.toggle('active', !isSignup);
-        el.classList.toggle('bg-white', !isSignup);
-        el.classList.toggle('text-emerald-700', !isSignup);
-      }
-    });
-    const submitBtn = document.querySelector('#authForm button[type="submit"], form button[type="submit"]');
-    if (submitBtn) {
-      submitBtn.textContent = isSignup ? 'إنشاء حساب جديد' : 'دخول الآن';
-    }
-    window.currentAuthMode = mode;
-  }
-</script>
     body { font-family: 'Cairo', sans-serif; background-color: #f3f6f9; }
     @media print {
       .no-print { display: none !important; }
@@ -40,14 +17,6 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-800">
-
-<script>
-  // =========================================================================
-  // ضع مفتاح Publishable Key الخاص بمشروعك هنا بين علامتي التنصيص:
-  const SUPABASE_URL = "https://wnqukfpkubtiewwnejsc.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_Tx_AcSEWX0NsH5rsepjCdQ_huhpNx1r";
-  // =========================================================================
-</script>
 
   <!-- الشريط العلوي: العنوان وحقوق الملكية وزر اللغة -->
   <header class="bg-gradient-to-l from-emerald-800 via-teal-800 to-slate-900 text-white shadow-lg sticky top-0 z-40">
@@ -60,10 +29,10 @@
         <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs md:text-sm font-bold text-amber-300 shadow-sm">
           حقوق الملكية: بشير يحيى ص شراح ٢٠٢٦م
         </span>
-        <button onclick="toggleLanguage()" id="langBtn" class="no-print bg-white text-teal-900 hover:bg-emerald-50 px-3 py-1.5 rounded-lg text-xs font-bold shadow transition">
+        <button type="button" onclick="toggleLanguage()" id="langBtn" class="no-print bg-white text-teal-900 hover:bg-emerald-50 px-3 py-1.5 rounded-lg text-xs font-bold shadow transition">
           English
         </button>
-        <button onclick="logoutUser()" id="logoutBtn" class="no-print hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow transition">
+        <button type="button" onclick="logoutUser()" id="logoutBtn" class="no-print hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow transition">
           خروج
         </button>
       </div>
@@ -82,21 +51,22 @@
       </div>
 
       <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
-        <button id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow">
+        <button type="button" id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow transition">
           دخول
         </button>
-        <button id="tabSignup" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-600">
+        <button type="button" id="tabSignup" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 transition">
           إنشاء حساب جديد
         </button>
       </div>
 
       <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+        <input type="hidden" id="authMode" value="login" />
         <div>
-          <label id="lblEmail" class="block text-sm font-bold mb-1">البريد الإلكتروني</label>
+          <label id="lblEmail" for="authEmail" class="block text-sm font-bold mb-1">البريد الإلكتروني</label>
           <input type="email" id="authEmail" required placeholder="name@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" dir="ltr" />
         </div>
         <div>
-          <label id="lblPassword" class="block text-sm font-bold mb-1">كلمة المرور</label>
+          <label id="lblPassword" for="authPassword" class="block text-sm font-bold mb-1">كلمة المرور</label>
           <input type="password" id="authPassword" required minlength="6" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" dir="ltr" />
         </div>
         <div id="authMsg" class="text-xs font-bold text-center hidden p-2.5 rounded-lg"></div>
@@ -109,7 +79,7 @@
 
   <!-- لوحة التحكم الرئيسية بعد الدخول -->
   <main id="appSection" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
-    
+
     <!-- بطاقات الملخص المالي -->
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border-r-4 border-emerald-600">
@@ -136,16 +106,16 @@
 
     <!-- شريط التنقل بين البنود الرئيسية الثلاثة والتقارير -->
     <nav class="no-print flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
-      <button onclick="switchTab('income')" id="navIncome" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow">
+      <button type="button" onclick="switchTab('income')" id="navIncome" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow transition">
         + الدخل
       </button>
-      <button onclick="switchTab('expense')" id="navExpense" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">
+      <button type="button" onclick="switchTab('expense')" id="navExpense" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
         - المصروفات
       </button>
-      <button onclick="switchTab('debts')" id="navDebts" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">
+      <button type="button" onclick="switchTab('debts')" id="navDebts" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
         📋 الديون (لي / عليّ)
       </button>
-      <button onclick="switchTab('reports')" id="navReports" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">
+      <button type="button" onclick="switchTab('reports')" id="navReports" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
         📊 التقارير والتصدير
       </button>
     </nav>
@@ -155,19 +125,19 @@
       <h3 id="txFormTitle" class="text-lg font-extrabold text-emerald-800 mb-4">إضافة عملية دخل جديدة</h3>
       <form onsubmit="saveTransaction(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-          <label id="lblTxCategory" class="block text-xs font-bold text-slate-600 mb-1">البند / الفئة</label>
+          <label id="lblTxCategory" for="txCategory" class="block text-xs font-bold text-slate-600 mb-1">البند / الفئة</label>
           <select id="txCategory" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
         </div>
         <div>
-          <label id="lblTxAmount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label>
+          <label id="lblTxAmount" for="txAmount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label>
           <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
         </div>
         <div>
-          <label id="lblTxDate" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+          <label id="lblTxDate" for="txDate" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
           <input type="date" id="txDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
         </div>
         <div>
-          <label id="lblTxNotes" class="block text-xs font-bold text-slate-600 mb-1">ملاحظات / تفاصيل</label>
+          <label id="lblTxNotes" for="txNotes" class="block text-xs font-bold text-slate-600 mb-1">ملاحظات / تفاصيل</label>
           <input type="text" id="txNotes" placeholder="وصف مختصر..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
         </div>
         <div class="md:col-span-2 lg:col-span-4 flex justify-end">
@@ -183,30 +153,30 @@
       <h3 id="debtFormTitle" class="text-lg font-extrabold text-sky-800 mb-4">تسجيل دين (لي أو عليّ)</h3>
       <form onsubmit="saveDebt(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label id="lblDebtDir" class="block text-xs font-bold text-slate-600 mb-1">نوع الدين</label>
+          <label id="lblDebtDir" for="debtDirection" class="block text-xs font-bold text-slate-600 mb-1">نوع الدين</label>
           <select id="debtDirection" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 outline-none">
             <option value="for_me">ديون لي (لصالحي عند الآخرين)</option>
             <option value="on_me">ديون عليّ (لصالح الغير)</option>
           </select>
         </div>
         <div>
-          <label id="lblDebtParty" class="block text-xs font-bold text-slate-600 mb-1">اسم الشخص / الجهة</label>
+          <label id="lblDebtParty" for="debtParty" class="block text-xs font-bold text-slate-600 mb-1">اسم الشخص / الجهة</label>
           <input type="text" id="debtParty" required placeholder="اسم المدين أو الدائن" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
         </div>
         <div>
-          <label id="lblDebtAmount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label>
+          <label id="lblDebtAmount" for="debtAmount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label>
           <input type="number" step="0.01" min="0.01" id="debtAmount" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
         </div>
         <div>
-          <label id="lblDebtDate" class="block text-xs font-bold text-slate-600 mb-1">تاريخ الدين</label>
+          <label id="lblDebtDate" for="debtDate" class="block text-xs font-bold text-slate-600 mb-1">تاريخ الدين</label>
           <input type="date" id="debtDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
         </div>
         <div>
-          <label id="lblDebtReason" class="block text-xs font-bold text-slate-600 mb-1">سبب الدين</label>
+          <label id="lblDebtReason" for="debtReason" class="block text-xs font-bold text-slate-600 mb-1">سبب الدين</label>
           <input type="text" id="debtReason" required placeholder="سبب الدين أو البيان" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
         </div>
         <div>
-          <label id="lblDebtDue" class="block text-xs font-bold text-slate-600 mb-1">موعد السداد المتوقع</label>
+          <label id="lblDebtDue" for="debtDue" class="block text-xs font-bold text-slate-600 mb-1">موعد السداد المتوقع</label>
           <input type="date" id="debtDue" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
         </div>
         <div class="md:col-span-2 lg:col-span-3 flex justify-end">
@@ -222,10 +192,10 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h3 id="reportHeading" class="text-lg font-extrabold text-slate-800">السجل والتقارير المالية</h3>
         <div class="no-print flex flex-wrap gap-2">
-          <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+          <button type="button" onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
             📊 تصدير Excel
           </button>
-          <button onclick="window.print()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+          <button type="button" onclick="window.print()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
             📄 تصدير PDF / طباعة
           </button>
         </div>
@@ -239,4 +209,525 @@
           <option value="income">الدخل فقط</option>
           <option value="expense">المصروفات فقط</option>
         </select>
-        <input type="date" id="filter
+        <input type="date" id="filterFrom" onchange="renderTables()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white outline-none" />
+        <input type="date" id="filterTo" onchange="renderTables()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white outline-none" />
+        <button type="button" onclick="resetFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg px-3 py-2 text-xs font-bold transition">
+          إعادة تعيين الفلاتر
+        </button>
+      </div>
+
+      <!-- جدول الدخل والمصروفات -->
+      <div>
+        <h4 id="txTableTitle" class="text-sm font-extrabold text-slate-700 mb-2">سجل الدخل والمصروفات</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-100 text-slate-700 text-xs">
+              <tr>
+                <th class="py-3 px-3">التاريخ</th>
+                <th class="py-3 px-3">النوع</th>
+                <th class="py-3 px-3">الفئة</th>
+                <th class="py-3 px-3">المبلغ</th>
+                <th class="py-3 px-3">الملاحظات</th>
+                <th class="no-print py-3 px-3 text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- جدول الديون -->
+      <div class="pt-2">
+        <h4 id="debtTableTitle" class="text-sm font-extrabold text-slate-700 mb-2">سجل الديون (لي / عليّ)</h4>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-100 text-slate-700 text-xs">
+              <tr>
+                <th class="py-3 px-3">النوع</th>
+                <th class="py-3 px-3">الشخص / الجهة</th>
+                <th class="py-3 px-3">المبلغ</th>
+                <th class="py-3 px-3">تاريخ الدين</th>
+                <th class="py-3 px-3">السبب</th>
+                <th class="py-3 px-3">موعد السداد</th>
+                <th class="no-print py-3 px-3 text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="debtTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // بيانات مشروع Supabase:
+    const SUPABASE_URL = "https://wnqukfpkubtiewwnejsc.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_Tx_AcSEWX0NsH5rsepjCdQ_huhpNx1r";
+    // =========================================================================
+
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    let currentUser = null;
+    let currentLang = 'ar';
+    let currentTxType = 'income';
+    let transactions = [];
+    let debts = [];
+
+    const categories = {
+      income: ['راتب / دخل شهري', 'مبيعات / أعمال حرة', 'مكافآت / حوافز', 'تحويلات / هدايا', 'أخرى'],
+      expense: ['سكن وإيجار', 'طعام وشراب', 'مواصلات ووقود', 'فواتير واتصالات', 'صحة وعلاج', 'مستلزمات منزلية', 'أخرى']
+    };
+
+    function setAuthMode(mode) {
+      const isSignup = mode === 'signup';
+      const modeInput = document.getElementById('authMode');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabSignup = document.getElementById('tabSignup');
+      const heading = document.getElementById('authHeading');
+      const msgBox = document.getElementById('authMsg');
+
+      if (modeInput) modeInput.value = mode;
+      window.currentAuthMode = mode;
+
+      if (tabLogin) {
+        tabLogin.className = isSignup
+          ? 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 transition'
+          : 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow transition';
+      }
+      if (tabSignup) {
+        tabSignup.className = isSignup
+          ? 'flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow transition'
+          : 'flex-1 py-2 rounded-lg text-sm font-bold text-slate-600 transition';
+      }
+      if (heading) {
+        heading.textContent = currentLang === 'ar'
+          ? (isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول إلى حسابك')
+          : (isSignup ? 'Create a New Account' : 'Sign In to Your Account');
+      }
+      if (submitBtn) {
+        submitBtn.textContent = currentLang === 'ar'
+          ? (isSignup ? 'إنشاء حساب جديد' : 'دخول الآن')
+          : (isSignup ? 'Create Account' : 'Sign In Now');
+      }
+      if (msgBox) {
+        msgBox.classList.add('hidden');
+        msgBox.textContent = '';
+      }
+    }
+    window.setAuthMode = setAuthMode;
+
+    function showAuthMessage(message, isError = true) {
+      const box = document.getElementById('authMsg');
+      if (!box) return;
+      box.textContent = message;
+      box.classList.remove('hidden', 'bg-rose-100', 'text-rose-700', 'bg-emerald-100', 'text-emerald-800');
+      box.classList.add(isError ? 'bg-rose-100' : 'bg-emerald-100', isError ? 'text-rose-700' : 'text-emerald-800');
+    }
+
+    async function handleAuth(event) {
+      event.preventDefault();
+      if (!sbClient) {
+        showAuthMessage('تعذر تهيئة اتصال Supabase. تحقق من الإنترنت.');
+        return;
+      }
+
+      const mode = document.getElementById('authMode')?.value || window.currentAuthMode || 'login';
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (mode === 'signup') {
+          const { data, error } = await sbClient.auth.signUp({ email, password });
+          if (error) {
+            showAuthMessage(error.message);
+            return;
+          }
+          if (data?.user && data?.session) {
+            currentUser = data.user;
+            await onUserLoggedIn();
+          } else {
+            showAuthMessage('تم إنشاء الحساب بنجاح. يمكنك الآن تسجيل الدخول ببريدك وكلمة المرور.', false);
+            setAuthMode('login');
+          }
+        } else {
+          const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            showAuthMessage(error.message);
+            return;
+          }
+          currentUser = data.user;
+          await onUserLoggedIn();
+        }
+      } catch (err) {
+        showAuthMessage(err?.message || 'حدث خطأ غير متوقع أثناء المصادقة.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    async function logoutUser() {
+      if (sbClient) {
+        await sbClient.auth.signOut();
+      }
+      currentUser = null;
+      transactions = [];
+      debts = [];
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+    }
+
+    async function onUserLoggedIn() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      setDefaultDates();
+      populateCategories();
+      await loadUserData();
+    }
+
+    function setDefaultDates() {
+      const today = new Date().toISOString().split('T')[0];
+      ['txDate', 'debtDate'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = today;
+      });
+    }
+
+    function populateCategories() {
+      const select = document.getElementById('txCategory');
+      if (!select) return;
+      const list = categories[currentTxType] || categories.income;
+      select.innerHTML = list.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+    }
+
+    function switchTab(tab) {
+      const panelTx = document.getElementById('panelTransaction');
+      const panelDebts = document.getElementById('panelDebts');
+      const txTitle = document.getElementById('txFormTitle');
+      const btnSaveTx = document.getElementById('btnSaveTx');
+
+      ['navIncome', 'navExpense', 'navDebts', 'navReports'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.className = 'flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition';
+        }
+      });
+
+      if (tab === 'income' || tab === 'expense') {
+        currentTxType = tab;
+        panelTx.classList.remove('hidden');
+        panelDebts.classList.add('hidden');
+        populateCategories();
+
+        const activeNav = document.getElementById(tab === 'income' ? 'navIncome' : 'navExpense');
+        if (activeNav) {
+          activeNav.className = tab === 'income'
+            ? 'flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow transition'
+            : 'flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-rose-700 text-white shadow transition';
+        }
+
+        if (txTitle) {
+          txTitle.textContent = tab === 'income' ? 'إضافة عملية دخل جديدة' : 'إضافة عملية مصروف جديدة';
+          txTitle.className = tab === 'income'
+            ? 'text-lg font-extrabold text-emerald-800 mb-4'
+            : 'text-lg font-extrabold text-rose-800 mb-4';
+        }
+        if (btnSaveTx) {
+          btnSaveTx.className = tab === 'income'
+            ? 'bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-8 py-2.5 rounded-xl shadow transition'
+            : 'bg-rose-700 hover:bg-rose-800 text-white font-bold px-8 py-2.5 rounded-xl shadow transition';
+        }
+      } else if (tab === 'debts') {
+        panelTx.classList.add('hidden');
+        panelDebts.classList.remove('hidden');
+        const activeNav = document.getElementById('navDebts');
+        if (activeNav) {
+          activeNav.className = 'flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-sky-700 text-white shadow transition';
+        }
+      } else if (tab === 'reports') {
+        panelTx.classList.add('hidden');
+        panelDebts.classList.add('hidden');
+        const activeNav = document.getElementById('navReports');
+        if (activeNav) {
+          activeNav.className = 'flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-slate-800 text-white shadow transition';
+        }
+      }
+    }
+
+    async function loadUserData() {
+      if (!sbClient || !currentUser) return;
+      const [txRes, debtRes] = await Promise.all([
+        sbClient.from('transactions').select('*').eq('user_id', currentUser.id).order('tx_date', { ascending: false }),
+        sbClient.from('debts').select('*').eq('user_id', currentUser.id).order('debt_date', { ascending: false })
+      ]);
+
+      transactions = Array.isArray(txRes.data) ? txRes.data : [];
+      debts = Array.isArray(debtRes.data) ? debtRes.data : [];
+      updateSummary();
+      renderTables();
+    }
+
+    async function saveTransaction(event) {
+      event.preventDefault();
+      if (!sbClient || !currentUser) return;
+
+      const payload = {
+        user_id: currentUser.id,
+        type: currentTxType,
+        category: document.getElementById('txCategory').value,
+        amount: parseFloat(document.getElementById('txAmount').value),
+        tx_date: document.getElementById('txDate').value,
+        notes: document.getElementById('txNotes').value.trim()
+      };
+
+      const { error } = await sbClient.from('transactions').insert([payload]);
+      if (error) {
+        alert('تعذر حفظ العملية: ' + error.message);
+        return;
+      }
+
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNotes').value = '';
+      await loadUserData();
+    }
+
+    async function saveDebt(event) {
+      event.preventDefault();
+      if (!sbClient || !currentUser) return;
+
+      const dueVal = document.getElementById('debtDue').value;
+      const payload = {
+        user_id: currentUser.id,
+        direction: document.getElementById('debtDirection').value,
+        party_name: document.getElementById('debtParty').value.trim(),
+        amount: parseFloat(document.getElementById('debtAmount').value),
+        debt_date: document.getElementById('debtDate').value,
+        reason: document.getElementById('debtReason').value.trim(),
+        due_date: dueVal || null
+      };
+
+      const { error } = await sbClient.from('debts').insert([payload]);
+      if (error) {
+        alert('تعذر حفظ الدين: ' + error.message);
+        return;
+      }
+
+      document.getElementById('debtParty').value = '';
+      document.getElementById('debtAmount').value = '';
+      document.getElementById('debtReason').value = '';
+      document.getElementById('debtDue').value = '';
+      await loadUserData();
+    }
+
+    async function deleteRecord(table, id) {
+      if (!sbClient || !currentUser) return;
+      if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
+
+      const { error } = await sbClient.from(table).delete().eq('id', id).eq('user_id', currentUser.id);
+      if (error) {
+        alert('تعذر الحذف: ' + error.message);
+        return;
+      }
+      await loadUserData();
+    }
+
+    function updateSummary() {
+      const totalIncome = transactions
+        .filter((t) => t.type === 'income')
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const totalExpense = transactions
+        .filter((t) => t.type === 'expense')
+        .reduce((acc, t) => acc + Number(t.amount || 0), 0);
+      const netBalance = totalIncome - totalExpense;
+
+      const totalForMe = debts
+        .filter((d) => d.direction === 'for_me')
+        .reduce((acc, d) => acc + Number(d.amount || 0), 0);
+      const totalOnMe = debts
+        .filter((d) => d.direction === 'on_me')
+        .reduce((acc, d) => acc + Number(d.amount || 0), 0);
+
+      document.getElementById('sumIncome').textContent = totalIncome.toFixed(2);
+      document.getElementById('sumExpense').textContent = totalExpense.toFixed(2);
+      document.getElementById('sumBalance').textContent = netBalance.toFixed(2);
+      document.getElementById('sumDebtForMe').textContent = totalForMe.toFixed(2);
+      document.getElementById('sumDebtOnMe').textContent = totalOnMe.toFixed(2);
+    }
+
+    function getFilteredTransactions() {
+      const search = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('filterType')?.value || 'all';
+      const fromDate = document.getElementById('filterFrom')?.value || '';
+      const toDate = document.getElementById('filterTo')?.value || '';
+
+      return transactions.filter((t) => {
+        if (typeFilter !== 'all' && t.type !== typeFilter) return false;
+        if (fromDate && t.tx_date < fromDate) return false;
+        if (toDate && t.tx_date > toDate) return false;
+        if (search) {
+          const hay = `${t.category || ''} ${t.notes || ''} ${t.type || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getFilteredDebts() {
+      const search = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+      const fromDate = document.getElementById('filterFrom')?.value || '';
+      const toDate = document.getElementById('filterTo')?.value || '';
+
+      return debts.filter((d) => {
+        if (fromDate && d.debt_date < fromDate) return false;
+        if (toDate && d.debt_date > toDate) return false;
+        if (search) {
+          const hay = `${d.party_name || ''} ${d.reason || ''} ${d.direction || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTables() {
+      const txBody = document.getElementById('txTableBody');
+      const debtBody = document.getElementById('debtTableBody');
+      const filteredTx = getFilteredTransactions();
+      const filteredDebts = getFilteredDebts();
+
+      if (txBody) {
+        if (!filteredTx.length) {
+          txBody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">لا توجد عمليات مطابقة</td></tr>';
+        } else {
+          txBody.innerHTML = filteredTx.map((t) => {
+            const isInc = t.type === 'income';
+            const badge = isInc
+              ? '<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-xs font-bold">دخل</span>'
+              : '<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-xs font-bold">مصروف</span>';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3 text-xs">${escapeHtml(t.tx_date || '')}</td>
+                <td class="py-2.5 px-3">${badge}</td>
+                <td class="py-2.5 px-3 text-xs font-bold">${escapeHtml(t.category || '')}</td>
+                <td class="py-2.5 px-3 text-xs font-extrabold ${isInc ? 'text-emerald-700' : 'text-rose-700'}">${Number(t.amount || 0).toFixed(2)}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(t.notes || '-')}</td>
+                <td class="no-print py-2.5 px-3 text-center">
+                  <button type="button" onclick="deleteRecord('transactions', '${t.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-bold">حذف</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      if (debtBody) {
+        if (!filteredDebts.length) {
+          debtBody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400 text-xs">لا توجد ديون مسجلة</td></tr>';
+        } else {
+          debtBody.innerHTML = filteredDebts.map((d) => {
+            const isForMe = d.direction === 'for_me';
+            const badge = isForMe
+              ? '<span class="bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full text-xs font-bold">دين لي</span>'
+              : '<span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full text-xs font-bold">دين عليّ</span>';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3">${badge}</td>
+                <td class="py-2.5 px-3 text-xs font-bold">${escapeHtml(d.party_name || '')}</td>
+                <td class="py-2.5 px-3 text-xs font-extrabold ${isForMe ? 'text-sky-700' : 'text-amber-600'}">${Number(d.amount || 0).toFixed(2)}</td>
+                <td class="py-2.5 px-3 text-xs">${escapeHtml(d.debt_date || '')}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(d.reason || '')}</td>
+                <td class="py-2.5 px-3 text-xs text-slate-600">${escapeHtml(d.due_date || '-')}</td>
+                <td class="no-print py-2.5 px-3 text-center">
+                  <button type="button" onclick="deleteRecord('debts', '${d.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-bold">حذف</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function resetFilters() {
+      ['filterSearch', 'filterFrom', 'filterTo'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const typeEl = document.getElementById('filterType');
+      if (typeEl) typeEl.value = 'all';
+      renderTables();
+    }
+
+    function exportExcel() {
+      if (!window.XLSX) {
+        alert('مكتبة التصدير إلى Excel غير متاحة حالياً.');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const txRows = getFilteredTransactions().map((t) => ({
+        'التاريخ': t.tx_date,
+        'النوع': t.type === 'income' ? 'دخل' : 'مصروف',
+        'الفئة': t.category,
+        'المبلغ': Number(t.amount || 0),
+        'الملاحظات': t.notes || ''
+      }));
+      const debtRows = getFilteredDebts().map((d) => ({
+        'النوع': d.direction === 'for_me' ? 'دين لي' : 'دين عليّ',
+        'الشخص / الجهة': d.party_name,
+        'المبلغ': Number(d.amount || 0),
+        'تاريخ الدين': d.debt_date,
+        'السبب': d.reason,
+        'موعد السداد': d.due_date || ''
+      }));
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txRows), 'الدخل والمصروفات');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(debtRows), 'الديون');
+      XLSX.writeFile(wb, 'daily-finance-2026.xlsx');
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      const isEn = currentLang === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'ar';
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+
+      document.getElementById('langBtn').textContent = isEn ? 'العربية' : 'English';
+      document.getElementById('appTitle').textContent = isEn ? 'Daily Income & Expenses' : 'الدخل والمصروفات اليومية';
+      document.getElementById('appSubtitle').textContent = isEn
+        ? 'Manage income, expenses, and personal debts easily'
+        : 'إدارة الدخل، المصروفات، والديون الشخصية بسهولة';
+      document.getElementById('cardIncomeTitle').textContent = isEn ? 'Total Income' : 'إجمالي الدخل';
+      document.getElementById('cardExpenseTitle').textContent = isEn ? 'Total Expenses' : 'إجمالي المصروفات';
+      document.getElementById('cardBalanceTitle').textContent = isEn ? 'Net Balance' : 'الرصيد الصافي';
+      document.getElementById('cardDebtForMeTitle').textContent = isEn ? 'Owed to Me' : 'ديون لي (عند الغير)';
+      document.getElementById('cardDebtOnMeTitle').textContent = isEn ? 'I Owe' : 'ديون عليّ (للغير)';
+      setAuthMode(document.getElementById('authMode')?.value || 'login');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    (async function initApp() {
+      setAuthMode('login');
+      if (!sbClient) return;
+      const { data } = await sbClient.auth.getSession();
+      if (data?.session?.user) {
+        currentUser = data.session.user;
+        await onUserLoggedIn();
+      }
+    })();
+  </script>
+</body>
+</html>

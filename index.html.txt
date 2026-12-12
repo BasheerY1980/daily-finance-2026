@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدخل والمصروفات اليومية - بشير يحيى ص شراح ٢٠٢٦م</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+    body { font-family: 'Cairo', sans-serif; background-color: #f3f6f9; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+<script>
+  // =========================================================================
+  // ضع مفتاح Publishable Key الخاص بمشروعك هنا بين علامتي التنصيص:
+  const SUPABASE_URL = "https://wnqukfpkubtiewwnejsc.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Tx_AcSEWX0NsH5rsepjCdQ_huhpNx1r";
+  // =========================================================================
+</script>
+
+  <!-- الشريط العلوي: العنوان وحقوق الملكية وزر اللغة -->
+  <header class="bg-gradient-to-l from-emerald-800 via-teal-800 to-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 id="appTitle" class="text-xl md:text-2xl font-extrabold tracking-wide">الدخل والمصروفات اليومية</h1>
+        <p id="appSubtitle" class="text-xs text-emerald-200">إدارة الدخل، المصروفات، والديون الشخصية بسهولة</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs md:text-sm font-bold text-amber-300 shadow-sm">
+          حقوق الملكية: بشير يحيى ص شراح ٢٠٢٦م
+        </span>
+        <button onclick="toggleLanguage()" id="langBtn" class="no-print bg-white text-teal-900 hover:bg-emerald-50 px-3 py-1.5 rounded-lg text-xs font-bold shadow transition">
+          English
+        </button>
+        <button onclick="logoutUser()" id="logoutBtn" class="no-print hidden bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow transition">
+          خروج
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- شاشة تسجيل الدخول أو إنشاء حساب جديد -->
+  <main id="authSection" class="max-w-md mx-auto mt-10 px-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
+          💰
+        </div>
+        <h2 id="authHeading" class="text-xl font-extrabold text-slate-800">تسجيل الدخول إلى حسابك</h2>
+        <p id="authSubheading" class="text-sm text-slate-500 mt-1">بياناتك محفوظة سحابياً ومشتركة بين الجوال والكمبيوتر</p>
+      </div>
+
+      <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
+        <button id="tabLogin" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow">
+          دخول
+        </button>
+        <button id="tabSignup" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-600">
+          إنشاء حساب جديد
+        </button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+        <div>
+          <label id="lblEmail" class="block text-sm font-bold mb-1">البريد الإلكتروني</label>
+          <input type="email" id="authEmail" required placeholder="name@example.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" dir="ltr" />
+        </div>
+        <div>
+          <label id="lblPassword" class="block text-sm font-bold mb-1">كلمة المرور</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="••••••" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" dir="ltr" />
+        </div>
+        <div id="authMsg" class="text-xs font-bold text-center hidden p-2.5 rounded-lg"></div>
+        <button type="submit" id="authSubmitBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-md transition">
+          دخول الآن
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- لوحة التحكم الرئيسية بعد الدخول -->
+  <main id="appSection" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
+    
+    <!-- بطاقات الملخص المالي -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-r-4 border-emerald-600">
+        <p id="cardIncomeTitle" class="text-xs text-slate-500 font-bold">إجمالي الدخل</p>
+        <p id="sumIncome" class="text-lg md:text-2xl font-extrabold text-emerald-700 mt-1">0.00</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-r-4 border-rose-600">
+        <p id="cardExpenseTitle" class="text-xs text-slate-500 font-bold">إجمالي المصروفات</p>
+        <p id="sumExpense" class="text-lg md:text-2xl font-extrabold text-rose-700 mt-1">0.00</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-r-4 border-teal-600">
+        <p id="cardBalanceTitle" class="text-xs text-slate-500 font-bold">الرصيد الصافي</p>
+        <p id="sumBalance" class="text-lg md:text-2xl font-extrabold text-teal-800 mt-1">0.00</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-r-4 border-sky-600">
+        <p id="cardDebtForMeTitle" class="text-xs text-slate-500 font-bold">ديون لي (عند الغير)</p>
+        <p id="sumDebtForMe" class="text-lg md:text-2xl font-extrabold text-sky-700 mt-1">0.00</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border-r-4 border-amber-500 col-span-2 lg:col-span-1">
+        <p id="cardDebtOnMeTitle" class="text-xs text-slate-500 font-bold">ديون عليّ (للغير)</p>
+        <p id="sumDebtOnMe" class="text-lg md:text-2xl font-extrabold text-amber-600 mt-1">0.00</p>
+      </div>
+    </section>
+
+    <!-- شريط التنقل بين البنود الرئيسية الثلاثة والتقارير -->
+    <nav class="no-print flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+      <button onclick="switchTab('income')" id="navIncome" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold bg-emerald-700 text-white shadow">
+        + الدخل
+      </button>
+      <button onclick="switchTab('expense')" id="navExpense" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">
+        - المصروفات
+      </button>
+      <button onclick="switchTab('debts')" id="navDebts" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">
+        📋 الديون (لي / عليّ)
+      </button>
+      <button onclick="switchTab('reports')" id="navReports" class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100">
+        📊 التقارير والتصدير
+      </button>
+    </nav>
+
+    <!-- 1 & 2: نموذج إدخال الدخل أو المصروفات -->
+    <section id="panelTransaction" class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+      <h3 id="txFormTitle" class="text-lg font-extrabold text-emerald-800 mb-4">إضافة عملية دخل جديدة</h3>
+      <form onsubmit="saveTransaction(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label id="lblTxCategory" class="block text-xs font-bold text-slate-600 mb-1">البند / الفئة</label>
+          <select id="txCategory" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+        </div>
+        <div>
+          <label id="lblTxAmount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label>
+          <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label id="lblTxDate" class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+          <input type="date" id="txDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+        <div>
+          <label id="lblTxNotes" class="block text-xs font-bold text-slate-600 mb-1">ملاحظات / تفاصيل</label>
+          <input type="text" id="txNotes" placeholder="وصف مختصر..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+        </div>
+        <div class="md:col-span-2 lg:col-span-4 flex justify-end">
+          <button type="submit" id="btnSaveTx" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-8 py-2.5 rounded-xl shadow transition">
+            حفظ العملية
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3: نموذج إدخال الديون (لي / عليّ) -->
+    <section id="panelDebts" class="no-print hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+      <h3 id="debtFormTitle" class="text-lg font-extrabold text-sky-800 mb-4">تسجيل دين (لي أو عليّ)</h3>
+      <form onsubmit="saveDebt(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label id="lblDebtDir" class="block text-xs font-bold text-slate-600 mb-1">نوع الدين</label>
+          <select id="debtDirection" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+            <option value="for_me">ديون لي (لصالحي عند الآخرين)</option>
+            <option value="on_me">ديون عليّ (لصالح الغير)</option>
+          </select>
+        </div>
+        <div>
+          <label id="lblDebtParty" class="block text-xs font-bold text-slate-600 mb-1">اسم الشخص / الجهة</label>
+          <input type="text" id="debtParty" required placeholder="اسم المدين أو الدائن" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+        <div>
+          <label id="lblDebtAmount" class="block text-xs font-bold text-slate-600 mb-1">المبلغ</label>
+          <input type="number" step="0.01" min="0.01" id="debtAmount" required placeholder="0.00" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+        <div>
+          <label id="lblDebtDate" class="block text-xs font-bold text-slate-600 mb-1">تاريخ الدين</label>
+          <input type="date" id="debtDate" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+        <div>
+          <label id="lblDebtReason" class="block text-xs font-bold text-slate-600 mb-1">سبب الدين</label>
+          <input type="text" id="debtReason" required placeholder="سبب الدين أو البيان" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+        <div>
+          <label id="lblDebtDue" class="block text-xs font-bold text-slate-600 mb-1">موعد السداد المتوقع</label>
+          <input type="date" id="debtDue" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+        </div>
+        <div class="md:col-span-2 lg:col-span-3 flex justify-end">
+          <button type="submit" id="btnSaveDebt" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-8 py-2.5 rounded-xl shadow transition">
+            حفظ الدين
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- قسم التقارير والفلترة والبحث والتصدير Excel و PDF -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="reportHeading" class="text-lg font-extrabold text-slate-800">السجل والتقارير المالية</h3>
+        <div class="no-print flex flex-wrap gap-2">
+          <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            📊 تصدير Excel
+          </button>
+          <button onclick="window.print()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition">
+            📄 تصدير PDF / طباعة
+          </button>
+        </div>
+      </div>
+
+      <!-- أدوات الفلترة والبحث -->
+      <div class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+        <input type="text" id="filterSearch" oninput="renderTables()" placeholder="🔍 بحث في الفئة، الاسم، السبب، الملاحظات..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white outline-none" />
+        <select id="filterType" onchange="renderTables()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white outline-none">
+          <option value="all">كل العمليات (دخل ومصروفات)</option>
+          <option value="income">الدخل فقط</option>
+          <option value="expense">المصروفات فقط</option>
+        </select>
+        <input type="date" id="filter
